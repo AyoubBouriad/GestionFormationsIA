@@ -1,0 +1,20 @@
+@model IEnumerable<Enrollment>
+@{ ViewData["Title"] = "Mes formations"; }
+
+<div class="learner-space page-shell"><div class="container">
+    <header class="space-header"><div><span class="section-kicker">Mes formations</span><h1>Vos parcours inscrits.</h1><p>@User.Identity?.Name · Retrouvez ici les formations auxquelles vous êtes inscrit.</p></div><div class="d-flex gap-2 flex-wrap"><a class="btn btn-quiet" asp-action="Space">Mon espace</a><a class="btn btn-accent" asp-action="Index">Explorer le catalogue</a></div></header>
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span><h2>Votre espace attend son premier parcours.</h2><p>Choisissez une formation pour accéder aux modules, aux quiz et au formateur vocal.</p><a class="btn btn-accent" asp-action="Index">Découvrir les formations</a></div>
+    }
+    else
+    {
+        <div class="learning-grid">
+            @foreach (var enrollment in Model)
+            {
+                var nextModule = enrollment.Formation?.Modules.OrderBy(m => m.Order).FirstOrDefault();
+                <article class="learning-card"><div class="learning-card-index">@enrollment.Formation?.Category?.Name</div><div><span class="overline">Inscrit le @enrollment.EnrollmentDate.ToLocalTime().ToString("dd MMMM yyyy")</span><h2>@enrollment.Formation?.Title</h2><p>Avec @enrollment.Formation?.Trainer?.FullName</p>@if(nextModule is not null){<div class="next-module"><span>Prochain module suggéré</span><strong>@nextModule.Order. @nextModule.Title</strong><small>Suggestion basée sur l’ordre du parcours, aucune progression n’est inventée.</small></div><div class="learning-actions"><a class="btn btn-accent" asp-action="Details" asp-route-id="@enrollment.FormationId">Ouvrir le parcours</a><a class="btn btn-quiet" asp-action="Avatar" asp-route-id="@nextModule.Id">Formateur IA</a></div>}</div></article>
+            }
+        </div>
+    }
+</div></div>

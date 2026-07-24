@@ -1,0 +1,75 @@
+@model HomeViewModel
+@{ ViewData["Title"] = "La formation qui suit votre progression"; }
+
+<section class="academic-hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="section-kicker">Plateforme académique augmentée</span>
+            <h1>La formation qui s’adapte à votre progression.</h1>
+            <p>Explorez des parcours structurés, testez vos connaissances et échangez oralement avec un formateur IA intégré à chaque module.</p>
+            <div class="hero-actions">
+                <a class="btn btn-accent btn-lg" asp-controller="Learner" asp-action="Index">Explorer le catalogue</a>
+                <a class="btn btn-quiet btn-lg" asp-controller="Account" asp-action="Register">Créer mon compte</a>
+            </div>
+            <div class="hero-proof"><span>Parcours structurés</span><span>Quiz instantanés</span><span>Conversation vocale</span></div>
+        </div>
+        <div class="hero-composition" aria-label="Composition abstraite représentant une progression en modules">
+            <div class="composition-frame">
+                <span class="composition-label">PARCOURS 01</span>
+                <div class="composition-step step-one"><span>01</span><strong>Découvrir</strong></div>
+                <div class="composition-step step-two"><span>02</span><strong>Pratiquer</strong></div>
+                <div class="composition-step step-three"><span>03</span><strong>Échanger</strong></div>
+                <div class="composition-line" aria-hidden="true"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-block" id="a-propos">
+    <div class="container">
+        <div class="section-heading"><div><span class="section-kicker">Une méthode claire</span><h2>De la curiosité à la maîtrise.</h2></div><p>GestionFormationsIA organise l’apprentissage en étapes concrètes pour garder le cap sans alourdir l’expérience.</p></div>
+        <div class="method-grid">
+            <article><span>01</span><h3>Choisir une formation</h3><p>Un catalogue lisible, classé par catégorie, niveau et durée.</p></article>
+            <article><span>02</span><h3>Progresser par module</h3><p>Cours, exercices et quiz s’enchaînent dans un parcours cohérent.</p></article>
+            <article><span>03</span><h3>Dialoguer avec l’IA</h3><p>Le formateur vocal Anam répond en français au cœur du module.</p></article>
+        </div>
+    </div>
+</section>
+
+<section class="section-block featured-section">
+    <div class="container">
+        <div class="section-heading"><div><span class="section-kicker">Sélection éditoriale</span><h2>Formations à la une</h2></div><a class="text-link" asp-controller="Learner" asp-action="Index">Voir tout le catalogue →</a></div>
+        @if (Model.FeaturedFormations.Any())
+        {
+            <div class="course-grid">
+                @foreach (var item in Model.FeaturedFormations)
+                {
+                    <article class="card course-card">
+                        <div class="course-visual">
+                            @if (!string.IsNullOrWhiteSpace(item.ImageUrl)) { <img src="@item.ImageUrl" alt="Illustration de la formation @item.Title" /> }
+                            else { <span class="course-visual-shape" aria-hidden="true"></span> }
+                        </div>
+                        <div class="course-body">
+                            <span class="badge-soft">@item.Category?.Name</span>
+                            <h3>@item.Title</h3>
+                            <p class="course-description">@item.Description</p>
+                            <div class="course-meta"><span>@item.Level</span><span>@item.DurationHours h</span><span>@item.Modules.Count modules</span><span>@item.Trainer?.FullName</span></div>
+                            <a class="btn btn-quiet" asp-controller="Learner" asp-action="Details" asp-route-id="@item.Id">Consulter la formation</a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<section class="section-block ai-intro">
+    <div class="container ai-intro-grid">
+        <div class="ai-monogram" aria-hidden="true"><span class="brand-symbol brand-symbol-large"><i></i><i></i><i></i></span><span>ANAM</span></div>
+        <div><span class="section-kicker">Un formateur qui vous écoute</span><h2>La voix comme nouvel espace d’apprentissage.</h2><p>Depuis chaque module, lancez une conversation en français avec une persona Anam publiée. Reformulez une notion, demandez un exemple ou vérifiez votre compréhension, naturellement.</p><a class="btn btn-accent" asp-controller="Learner" asp-action="Index">Choisir un parcours</a></div>
+    </div>
+</section>
+
+<section class="section-block stats-section" aria-label="Statistiques de la plateforme">
+    <div class="container"><span class="section-kicker">Données de la plateforme</span><div class="stats-row"><div><strong>@Model.FormationCount</strong><span>formations</span></div><div><strong>@Model.ModuleCount</strong><span>modules</span></div><div><strong>@Model.LearnerCount</strong><span>apprenants</span></div><div><strong>@Model.QuizCount</strong><span>quiz</span></div></div></div>
+</section>

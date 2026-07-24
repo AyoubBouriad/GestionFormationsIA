@@ -1,0 +1,73 @@
+@model LessonContent
+@{
+    ViewData["Title"] = Model.Title;
+    var quizHasQuestions = Model.Questions.Any();
+    var quizIsAnswerable = quizHasQuestions && Model.Questions.All(q => q.Answers.Any() && q.Answers.Any(a => a.IsCorrect));
+}
+<div class="lesson-page page-shell">
+    <div class="container">
+        <a class="back-link" asp-action="Details" asp-route-id="@Model.Module?.FormationId">← Retour au parcours</a>
+        <article class="lesson-paper">
+            <header>
+                <span class="badge-soft">@Model.Type</span>
+                <span class="overline">@Model.Module?.Formation?.Title · @Model.Module?.Title</span>
+                <h1>@Model.Title</h1>
+                <p>@Model.Description</p>
+            </header>
+            <div class="content-body">@Model.Content</div>
+
+            @if (TempData["QuizResult"] is string result)
+            {
+                <div class="quiz-result" role="status">
+                    <strong>@result</strong>
+                    <span>Résultat calculé côté serveur à partir des réponses correctes enregistrées.</span>
+                </div>
+            }
+
+            @if (Model.Type == LessonContentType.Quiz)
+            {
+                @if (!quizHasQuestions)
+                {
+                    <div class="empty-state compact-empty" role="status">
+                        <h2>Ce quiz ne contient encore aucune question.</h2>
+                        <p>Le formateur doit ajouter au moins une question avant toute tentative.</p>
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="SubmitQuiz" asp-route-id="@Model.Id" method="post" class="quiz-form">
+                        @foreach (var question in Model.Questions)
+                        {
+                            <fieldset>
+                                <legend>@question.QuestionText</legend>
+                                @if (!question.Answers.Any() || !question.Answers.Any(a => a.IsCorrect))
+                                {
+                                    <p class="notice notice-error">Cette question doit contenir des réponses et une bonne réponse avant de pouvoir être utilisée.</p>
+                                }
+                                else
+                                {
+                                    @foreach (var answer in question.Answers)
+                                    {
+                                        var answerId = $"question-{question.Id}-answer-{answer.Id}";
+                                        <div class="quiz-answer">
+                                            <input type="radio" name="answers[@question.Id]" value="@answer.Id" id="@answerId" required />
+                                            <label for="@answerId">@answer.AnswerText</label>
+                                        </div>
+                                    }
+                                }
+                            </fieldset>
+                        }
+                        @if (quizIsAnswerable)
+                        {
+                            <button class="btn btn-accent" type="submit">Valider mes réponses</button>
+                        }
+                        else
+                        {
+                            <p class="locked-copy">Ce quiz sera disponible lorsque chaque question possédera au moins une réponse.</p>
+                        }
+                    </form>
+                }
+            }
+        </article>
+    </div>
+</div>

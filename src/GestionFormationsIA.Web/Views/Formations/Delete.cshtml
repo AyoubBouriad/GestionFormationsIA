@@ -1,0 +1,3 @@
+@model Formation
+@{ ViewData["Title"]="Supprimer la formation"; }
+<div class="container section"><div class="card form-card"><h1>Supprimer « @Model.Title » ?</h1><p class="text-muted">Les modules, contenus et inscriptions associés seront également supprimés.</p><form method="post"><input asp-for="Id" type="hidden"/><button class="btn btn-danger">Confirmer</button> <a class="btn btn-light" asp-action="Index">Annuler</a></form></div></div>

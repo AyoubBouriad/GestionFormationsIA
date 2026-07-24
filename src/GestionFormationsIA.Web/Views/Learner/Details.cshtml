@@ -1,0 +1,40 @@
+@model Formation
+@{
+    ViewData["Title"] = Model.Title;
+    var enrolled = (bool)ViewBag.IsEnrolled;
+    var courseCount = Model.Modules.Sum(m => m.Contents.Count(c => c.Type == LessonContentType.Cours));
+    var exerciseCount = Model.Modules.Sum(m => m.Contents.Count(c => c.Type == LessonContentType.Exercice));
+    var quizCount = Model.Modules.Sum(m => m.Contents.Count(c => c.Type == LessonContentType.Quiz));
+}
+
+<div class="course-detail page-shell"><div class="container">
+    <a class="back-link" asp-action="Index">← Retour au catalogue</a>
+    <div class="detail-grid">
+        <div class="detail-main">
+            <span class="badge-soft">@Model.Category?.Name</span>
+            <h1>@Model.Title</h1>
+            <p class="detail-lead">@Model.Description</p>
+            <div class="metric-strip"><div><strong>@Model.Level</strong><span>Niveau</span></div><div><strong>@Model.DurationHours h</strong><span>Durée</span></div><div><strong>@Model.Modules.Count</strong><span>Modules</span></div><div><strong>@courseCount / @exerciseCount / @quizCount</strong><span>Cours · exercices · quiz</span></div></div>
+            @if (enrolled) { <div class="enrollment-state"><strong>Vous suivez cette formation.</strong><span>Reprenez votre parcours depuis le module de votre choix.</span></div> }
+            else if (User.Identity?.IsAuthenticated == true) { <form asp-action="Enroll" asp-route-id="@Model.Id" method="post"><button class="btn btn-accent btn-lg">S’inscrire à cette formation</button></form> }
+            else { <a class="btn btn-accent btn-lg" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Se connecter pour s’inscrire</a> }
+        </div>
+        <aside class="trainer-card"><span class="overline">Votre formateur</span><h2>@Model.Trainer?.FullName</h2><strong>@Model.Trainer?.Specialty</strong><p>@Model.Trainer?.Biography</p></aside>
+    </div>
+
+    <section class="program-section"><div class="section-heading"><div><span class="section-kicker">Programme</span><h2>Votre parcours, étape par étape.</h2></div><p>Les modules suivent l’ordre pédagogique défini par le formateur.</p></div>
+        @if (!Model.Modules.Any())
+        {
+            <div class="empty-state compact-empty" role="status"><h3>Le programme est en cours de préparation.</h3><p>Aucun module n’est encore publié pour cette formation.</p></div>
+        }
+        else
+        {
+        <div class="journey">
+            @foreach (var module in Model.Modules.OrderBy(m => m.Order))
+            {
+                <article class="journey-item"><span class="journey-index">@module.Order.ToString("00")</span><div class="journey-content"><div class="journey-title"><div><h3>@module.Title</h3><span>@module.DurationMinutes min · @module.Contents.Count contenus</span></div>@if(enrolled){<a class="btn btn-quiet btn-sm" asp-action="Avatar" asp-route-id="@module.Id">Formateur IA</a>}</div><p>@module.Description</p>@if(enrolled){<div class="lesson-links">@foreach(var content in module.Contents){<a class="lesson-link" asp-action="Lesson" asp-route-id="@content.Id"><span><span class="badge-soft">@content.Type</span> @content.Title</span><span aria-hidden="true">→</span></a>}</div>}else{<p class="locked-copy">Inscrivez-vous pour ouvrir les contenus et le formateur vocal.</p>}</div></article>
+            }
+        </div>
+        }
+    </section>
+</div></div>

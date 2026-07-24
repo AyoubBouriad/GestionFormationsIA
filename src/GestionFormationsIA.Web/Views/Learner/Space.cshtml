@@ -1,0 +1,35 @@
+@model LearnerSpaceViewModel
+@{ ViewData["Title"] = "Mon espace"; }
+
+<div class="learner-space page-shell">
+    <div class="container">
+        <header class="space-header learner-dashboard-header">
+            <div><span class="section-kicker">Espace apprenant</span><h1>Bonjour, @Model.DisplayName.</h1><p>@Model.Email · Votre tableau de bord personnel.</p></div>
+            <div class="space-count" aria-label="Nombre d’inscriptions"><strong>@Model.Enrollments.Count</strong><span>inscription(s)</span></div>
+        </header>
+        <section class="space-quick-grid" aria-label="Accès rapides">
+            <a class="card space-quick-card" asp-action="MyCourses"><span>Mes formations</span><strong>Retrouver mes parcours →</strong></a>
+            <a class="card space-quick-card" asp-action="Index"><span>Catalogue</span><strong>Explorer les formations →</strong></a>
+            @if (Model.SuggestedModule is not null) { <a class="card space-quick-card space-quick-card-accent" asp-action="Avatar" asp-route-id="@Model.SuggestedModule.Id"><span>Formateur IA</span><strong>Ouvrir la conversation →</strong></a> }
+            else { <div class="card space-quick-card is-disabled"><span>Formateur IA</span><strong>Inscrivez-vous à une formation</strong></div> }
+        </section>
+        <div class="learner-dashboard-grid">
+            <section class="card learner-dashboard-panel">
+                <span class="overline">Parcours</span><h2>Mes formations</h2>
+                @if (Model.Enrollments.Any())
+                {
+                    <div class="space-course-list">@foreach (var enrollment in Model.Enrollments) { <a asp-action="Details" asp-route-id="@enrollment.FormationId"><span>@enrollment.Formation?.Category?.Name</span><strong>@enrollment.Formation?.Title</strong><small>Formateur : @enrollment.Formation?.Trainer?.FullName</small></a> }</div>
+                }
+                else { <div class="compact-empty"><p>Aucune formation inscrite pour le moment.</p><a class="btn btn-accent" asp-action="Index">Choisir une formation</a></div> }
+            </section>
+            <aside class="dashboard-side-stack">
+                <section class="card learner-dashboard-panel">
+                    <span class="overline">Suggestion</span><h2>Prochain module</h2>
+                    @if (Model.SuggestedModule is not null) { <p class="text-muted">Suggestion fondée uniquement sur l’ordre pédagogique du parcours.</p><strong class="suggested-module-title">@Model.SuggestedModule.Order. @Model.SuggestedModule.Title</strong><a class="btn btn-accent w-100 mt-3" asp-action="Details" asp-route-id="@Model.SuggestedModule.FormationId">Ouvrir le parcours</a> }
+                    else { <p class="text-muted mb-0">Aucun module à suggérer avant une première inscription.</p> }
+                </section>
+                <section class="card learner-dashboard-panel"><span class="overline">Quiz</span><h2>Derniers scores</h2><p class="text-muted mb-0">Les scores ne sont pas encore enregistrés en base. Aucun historique fictif n’est affiché.</p></section>
+            </aside>
+        </div>
+    </div>
+</div>

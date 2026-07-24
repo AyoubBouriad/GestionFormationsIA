@@ -1,0 +1,17 @@
+@model int
+@{
+    var isNotFound = Model == 404;
+    ViewData["Title"] = isNotFound ? "Page introuvable" : "Requête impossible";
+}
+<div class="container page-shell">
+    <div class="system-message">
+        <span class="section-kicker">Erreur @Model</span>
+        <span class="brand-symbol brand-symbol-large" aria-hidden="true"><i></i><i></i><i></i></span>
+        <h1>@(isNotFound ? "Cette page n’existe pas ou n’est plus disponible." : "Cette demande n’a pas pu être traitée.")</h1>
+        <p>@(isNotFound ? "Vérifiez l’adresse ou revenez au catalogue des formations." : "Revenez à l’accueil et réessayez depuis la navigation de l’application.")</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a class="btn btn-accent" asp-controller="Home" asp-action="Index">Retour à l’accueil</a>
+            <a class="btn btn-quiet" asp-controller="Learner" asp-action="Index">Voir le catalogue</a>
+        </div>
+    </div>
+</div>

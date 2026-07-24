@@ -1,0 +1,102 @@
+@{ var currentDisplayName = User.FindFirst("display_name")?.Value ?? User.Identity?.Name; }
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="GestionFormationsIA — plateforme académique de formations, de quiz et d’accompagnement par un formateur IA vocal." />
+    <title>@ViewData["Title"] · GestionFormationsIA</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body>
+<a class="skip-link" href="#main-content">Aller au contenu</a>
+<nav class="navbar navbar-expand-xl academic-nav sticky-top" aria-label="Navigation principale">
+    <div class="container">
+        <a class="app-brand" asp-controller="Home" asp-action="Index" aria-label="GestionFormationsIA — Accueil">
+            <span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span><strong>GestionFormationsIA</strong><small>Plateforme de gestion des formations avec formateur IA</small></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Ouvrir le menu">
+            <span class="menu-lines" aria-hidden="true"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav mx-auto">
+                @if (User.IsInRole("Administrateur"))
+                {
+                    <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">Tableau de bord</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Formations" asp-action="Index">Formations</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Categories" asp-action="Index">Catégories</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Trainers" asp-action="Index">Formateurs</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Modules" asp-action="Index">Modules & contenus</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Site public</a></li>
+                }
+                else
+                {
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Accueil</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Learner" asp-action="Index">Catalogue</a></li>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Learner" asp-action="MyCourses">Mes formations</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Learner" asp-action="Space">Mon espace</a></li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="a-propos">À propos</a></li>
+                    }
+                }
+            </ul>
+            <div class="nav-account">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="user-chip" title="@User.Identity.Name"><span>@currentDisplayName![0].ToString().ToUpperInvariant()</span><span class="user-email">@currentDisplayName</span></span>
+                    <form asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-quiet btn-sm">Déconnexion</button></form>
+                }
+                else
+                {
+                    <a class="btn btn-quiet btn-sm" asp-controller="Account" asp-action="Login">Connexion</a>
+                    <a class="btn btn-accent btn-sm" asp-controller="Account" asp-action="Register">Créer un compte</a>
+                }
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main id="main-content">
+    @if (TempData["Success"] is string success)
+    {
+        <div class="container notice-wrap"><div class="notice notice-success" role="status"><strong>Opération réussie</strong><span>@success</span></div></div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="container notice-wrap"><div class="notice notice-error" role="alert"><strong>Une action est requise</strong><span>@error</span></div></div>
+    }
+    @RenderBody()
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a class="app-brand app-brand-light" asp-controller="Home" asp-action="Index">
+                    <span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span><strong>GestionFormationsIA</strong><small>Plateforme de gestion des formations avec formateur IA</small></span>
+                </a>
+                <p>Une plateforme académique pour apprendre à son rythme, valider ses acquis et dialoguer avec un formateur IA vocal.</p>
+            </div>
+            <div><h2>Explorer</h2><a asp-controller="Learner" asp-action="Index">Catalogue</a><a asp-controller="Learner" asp-action="MyCourses">Mes formations</a><a asp-controller="Account" asp-action="Login">Connexion</a></div>
+            <div><h2>Technologies</h2><span>ASP.NET Core MVC</span><span>Entity Framework Core</span><span>Identity · SQL Server · Anam</span></div>
+        </div>
+        <div class="footer-bottom"><span>Projet académique 2026</span><span>GestionFormationsIA</span></div>
+    </div>
+</footer>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

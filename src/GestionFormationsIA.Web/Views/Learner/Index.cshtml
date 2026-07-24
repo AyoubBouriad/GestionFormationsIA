@@ -1,0 +1,32 @@
+@model CatalogViewModel
+@{ ViewData["Title"] = "Catalogue"; }
+
+<header class="catalog-hero"><div class="container"><span class="section-kicker">Catalogue GestionFormationsIA</span><h1>Trouvez le parcours qui vous fera avancer.</h1><p>Des formations courtes et structurées, pensées pour transformer chaque module en progrès concret.</p></div></header>
+<div class="container page-shell">
+    <form class="catalog-tools" method="get" role="search" aria-label="Rechercher une formation">
+        <div><label class="visually-hidden" for="catalog-search">Titre ou mot-clé</label><input id="catalog-search" class="form-control" name="search" value="@Model.Search" placeholder="Rechercher par titre ou mot-clé" /></div>
+        <div><label class="visually-hidden" for="catalog-category">Catégorie</label><select id="catalog-category" class="form-select" name="categoryId"><option value="">Toutes les catégories</option>@foreach(var category in Model.Categories){<option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>}</select></div>
+        <button class="btn btn-accent" type="submit">Rechercher</button>
+    </form>
+
+    @if (Model.Formations.Any())
+    {
+        <div class="results-line"><strong>@Model.Formations.Count</strong> formation(s) trouvée(s)@if(!string.IsNullOrWhiteSpace(Model.Search)){<span> pour « @Model.Search »</span>}</div>
+        <div class="course-grid">
+            @foreach (var item in Model.Formations)
+            {
+                <article class="card course-card">
+                    <div class="course-visual">
+                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl)) { <img src="@item.ImageUrl" alt="Illustration de la formation @item.Title" /> }
+                        else { <span class="course-visual-shape" aria-hidden="true"></span> }
+                    </div>
+                    <div class="course-body"><span class="badge-soft">@item.Category?.Name</span><h2>@item.Title</h2><p class="course-description">@item.Description</p><div class="course-meta"><span>@item.Level</span><span>@item.DurationHours h</span><span>@item.Modules.Count modules</span><span>@item.Trainer?.FullName</span></div><a class="btn btn-quiet" asp-action="Details" asp-route-id="@item.Id">Consulter la formation</a></div>
+                </article>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span><h2>Aucune formation ne correspond.</h2><p>Essayez un autre mot-clé ou affichez toutes les catégories.</p><a class="btn btn-quiet" asp-action="Index">Réinitialiser la recherche</a></div>
+    }
+</div>

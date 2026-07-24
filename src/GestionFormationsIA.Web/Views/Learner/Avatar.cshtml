@@ -1,0 +1,97 @@
+@model AvatarPageViewModel
+@{
+    ViewData["Title"] = "Formateur IA";
+    var courseCount = Model.Module.Contents.Count(c => c.Type == LessonContentType.Cours);
+    var exerciseCount = Model.Module.Contents.Count(c => c.Type == LessonContentType.Exercice);
+    var quizCount = Model.Module.Contents.Count(c => c.Type == LessonContentType.Quiz);
+}
+
+<div class="anam-page page-shell">
+    <div class="container">
+        <a class="back-link" asp-action="Details" asp-route-id="@Model.Module.FormationId">← Revenir au parcours</a>
+        <header class="anam-heading">
+            <div>
+                <span class="section-kicker">Conversation vocale</span>
+                <h1>Votre formateur IA, en direct.</h1>
+            </div>
+            <div class="voice-status" aria-label="Information microphone">
+                <span class="status-dot" aria-hidden="true"></span>
+                Microphone demandé au démarrage
+            </div>
+        </header>
+
+        <div class="anam-layout">
+            <section class="anam-widget-panel" aria-labelledby="anam-widget-title">
+                <div class="anam-widget-topline">
+                    <div>
+                        <span class="overline">Session pédagogique</span>
+                        <h2 id="anam-widget-title">Échangez en français avec Anam</h2>
+                    </div>
+                    <span class="voice-badge">Voix française</span>
+                </div>
+
+                @if (Model.IsConfigured)
+                {
+                    <div class="anam-host" data-anam-host>
+                        <div class="anam-loading" data-anam-loading role="status" aria-live="polite">
+                            <span class="loading-orbit" aria-hidden="true"></span>
+                            <strong>Préparation du formateur…</strong>
+                            <span>Le widget vocal se connecte à Anam.</span>
+                        </div>
+                        <anam-agent
+                            agent-id="@Model.AgentId"
+                            layout="inline"
+                            ui-mute-button="true"
+                            ui-text-input="true"
+                            agent-name="Formateur IA"
+                            call-to-action="Démarrer la session pédagogique">
+                        </anam-agent>
+                        <div class="anam-error" data-anam-error role="alert" hidden>
+                            <strong>Le formateur IA n’a pas pu être chargé.</strong>
+                            <span>Vérifiez la connexion Internet, l’autorisation du microphone et la configuration Anam.</span>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="anam-fallback" role="status">
+                        <span class="brand-symbol brand-symbol-large" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <h2>Formateur vocal indisponible</h2>
+                        <p>@Model.ConfigurationMessage</p>
+                    </div>
+                }
+            </section>
+
+            <aside class="module-panel">
+                <span class="section-kicker">Module @Model.Module.Order</span>
+                <h2>@Model.Module.Title</h2>
+                <p>@Model.Module.Description</p>
+                <dl class="module-facts">
+                    <div><dt>Formation</dt><dd>@Model.Module.Formation?.Title</dd></div>
+                    <div><dt>Durée</dt><dd>@Model.Module.DurationMinutes min</dd></div>
+                    <div><dt>Contenus</dt><dd>@Model.Module.Contents.Count au total</dd></div>
+                </dl>
+                <div class="content-counts" aria-label="Répartition des contenus">
+                    <span>@courseCount cours</span><span>@exerciseCount exercices</span><span>@quizCount quiz</span>
+                </div>
+                <div class="usage-tips">
+                    <h3>Pour une bonne session</h3>
+                    <ul>
+                        <li>Installez-vous dans un endroit calme.</li>
+                        <li>Autorisez le microphone lorsque le navigateur le demande.</li>
+                        <li>Posez une question précise sur le module.</li>
+                    </ul>
+                </div>
+                <a class="btn btn-quiet w-100" asp-action="MyCourses">Retour à Mes formations</a>
+            </aside>
+        </div>
+    </div>
+</div>
+
+@if (Model.IsConfigured)
+{
+    @section Scripts {
+        <script src="https://unpkg.com/@@anam-ai/agent-widget" async data-anam-script></script>
+        <script src="~/js/anam.js" asp-append-version="true"></script>
+    }
+}

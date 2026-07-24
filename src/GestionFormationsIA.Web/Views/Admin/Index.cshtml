@@ -1,0 +1,46 @@
+@using System.Text.Json
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = "Tableau de bord"; }
+
+<div class="admin-page"><div class="container-fluid px-lg-4"><div class="admin-shell">
+    <partial name="_AdminNav" />
+    <div>
+        <header class="admin-header"><div><span class="section-kicker">Pilotage académique</span><h1>Vue d’ensemble</h1><p class="text-muted mb-0">Les indicateurs ci-dessous proviennent directement de la base.</p></div><a class="btn btn-accent" asp-controller="Formations" asp-action="Create">Nouvelle formation</a></header>
+        <section class="stat-grid" aria-label="Indicateurs principaux">
+            @foreach(var stat in new[]{("Catégories",Model.CategoryCount,"Categories"),("Formateurs",Model.TrainerCount,"Trainers"),("Formations",Model.FormationCount,"Formations"),("Modules",Model.ModuleCount,"Modules"),("Cours",Model.CourseCount,"LessonContents"),("Exercices",Model.ExerciseCount,"LessonContents"),("Quiz",Model.QuizCount,"QuizQuestions"),("Apprenants",Model.LearnerCount,""),("Inscriptions",Model.EnrollmentCount,"")})
+            {
+                <article class="card stat-card"><span>@stat.Item1</span><strong>@stat.Item2</strong>@if(stat.Item3!=""){<a asp-controller="@stat.Item3" asp-action="Index">Gérer →</a>}</article>
+            }
+        </section>
+
+        <nav class="quick-actions" aria-label="Actions rapides">
+            <strong>Actions rapides</strong>
+            <a class="btn btn-quiet btn-sm" asp-controller="Categories" asp-action="Create">Ajouter une catégorie</a>
+            <a class="btn btn-quiet btn-sm" asp-controller="Trainers" asp-action="Create">Ajouter un formateur</a>
+            <a class="btn btn-quiet btn-sm" asp-controller="Formations" asp-action="Create">Ajouter une formation</a>
+            <a class="btn btn-quiet btn-sm" asp-controller="Modules" asp-action="Create">Ajouter un module</a>
+            <a class="btn btn-quiet btn-sm" asp-controller="LessonContents" asp-action="Create" asp-route-type="Cours">Ajouter un cours</a>
+            <a class="btn btn-quiet btn-sm" asp-controller="LessonContents" asp-action="Create" asp-route-type="Exercice">Ajouter un exercice</a>
+            <a class="btn btn-quiet btn-sm" asp-controller="LessonContents" asp-action="Create" asp-route-type="Quiz">Ajouter un quiz</a>
+            <a class="btn btn-quiet btn-sm" asp-controller="QuizQuestions" asp-action="Create">Ajouter une question</a>
+            <a class="btn btn-quiet btn-sm" asp-controller="QuizQuestions" asp-action="Index">Ajouter une réponse</a>
+        </nav>
+
+        <section class="chart-grid" aria-label="Graphiques statistiques">
+            <article class="card chart-card"><h2>Formations par catégorie</h2><p class="text-muted">Nombre de formations actuellement classées.</p>@if(Model.FormationsByCategory.Any(p=>p.Value>0)){<div class="chart-frame"><canvas id="categoryChart" aria-label="Graphique en barres des formations par catégorie" role="img"></canvas></div>}else{<div class="chart-empty">Aucune formation classée pour le moment.</div>}</article>
+            <article class="card chart-card"><h2>Inscriptions par formation</h2><p class="text-muted">Répartition réelle des inscriptions enregistrées.</p>@if(Model.EnrollmentsByFormation.Any(p=>p.Value>0)){<div class="chart-frame"><canvas id="enrollmentChart" aria-label="Graphique en anneau des inscriptions par formation" role="img"></canvas></div>}else{<div class="chart-empty">Aucune inscription enregistrée.</div>}</article>
+            <article class="card chart-card chart-card-wide"><h2>Inscriptions sur six mois</h2><p class="text-muted">Évolution mensuelle calculée depuis EnrollmentDate.</p>@if(Model.EnrollmentsByMonth.Any(p=>p.Value>0)){<div class="chart-frame"><canvas id="monthlyChart" aria-label="Graphique linéaire des inscriptions par mois" role="img"></canvas></div>}else{<div class="chart-empty">Aucune inscription sur les six derniers mois.</div>}</article>
+        </section>
+
+        <section class="card chart-card mt-3"><div class="d-flex justify-content-between align-items-center"><div><span class="overline">Activité récente</span><h2>Dernières inscriptions</h2></div><span class="badge-soft">@Model.RecentEnrollments.Count entrée(s)</span></div>@if(Model.RecentEnrollments.Any()){<div class="recent-list">@foreach(var item in Model.RecentEnrollments){<div class="recent-item"><div><strong>@item.User?.Email</strong><span>@item.Formation?.Title</span></div><time datetime="@item.EnrollmentDate.ToString("O")">@item.EnrollmentDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</time></div>}</div>}else{<div class="chart-empty">L’activité apparaîtra après la première inscription.</div>}</section>
+    </div>
+</div></div></div>
+
+<script id="category-chart-data" type="application/json">@Html.Raw(JsonSerializer.Serialize(Model.FormationsByCategory))</script>
+<script id="enrollment-chart-data" type="application/json">@Html.Raw(JsonSerializer.Serialize(Model.EnrollmentsByFormation.Where(p => p.Value > 0)))</script>
+<script id="monthly-chart-data" type="application/json">@Html.Raw(JsonSerializer.Serialize(Model.EnrollmentsByMonth))</script>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/admin-dashboard.js" asp-append-version="true"></script>
+}
